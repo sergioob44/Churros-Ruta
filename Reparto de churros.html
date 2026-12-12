@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reparto de churros</title>
+<meta name="claude:search" content="Hoja de reparto interactiva de pedidos de churros con chocolate, organizada en rutas en bici y en coche. Se marcan las entregas hechas, se llama y se abre cada dirección en el mapa.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff8e8;--card:#fff;--ink:#35180d;--mute:#7a5a48;--gold:#e8a020;--line:#ecd9b4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#23120b;--card:#321c12;--ink:#ffeccb;--mute:#c9a68c;--line:#54331f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#23120b;--card:#321c12;--ink:#ffeccb;--mute:#c9a68c;--line:#54331f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 14px}
+h1{margin:0;font-size:2.3rem;line-height:1;font-weight:800}
+p{margin:6px 0;color:var(--mute)}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+button,.a{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:6px 14px;white-space:nowrap;text-decoration:none;cursor:pointer}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1208}
+progress{width:100%;height:14px;accent-color:var(--gold)}
+ol{list-style:none;padding:0;margin:0}
+li{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+li.ok{opacity:.5}li.ok b{text-decoration:line-through}
+label{display:flex;gap:10px;align-items:flex-start}input{width:24px;height:24px;accent-color:var(--gold);flex:none}
+.h{font-weight:800;font-size:1.2rem;margin-left:auto}
+.w{color:var(--mute);margin:4px 0 8px 34px}
+.l{margin-left:34px;display:flex;gap:8px;flex-wrap:wrap}
+</style></head><body><main>
+<h1>Churros en ruta</h1>
+<p>Salida desde Maristas, C. Pozanos 1</p>
+<progress id="p" value="0"></progress><p id="t"></p>
+<nav id="n"></nav><p id="s"></p><ol id="o"></ol>
+</main>
+<script>
+// [hora, nombre, dirección, docenas, litros, teléfono, aviso]
+const R={
+"Bici 1 Oeste":[["8:30","Álvaro González","Calle Hornillos 17 bis 3B",1,1,"659855370"],["8:50","Matilde Mínguez","C/ Claustrillas 1, 1ºD",1,0,"679166786","Pidió a las 9:00"],["9:05","M. Isabel Gómez","C/ El Tejo 2, 6ºA",1.5,1,"609260449"],["9:30","Pau Santolaya","Calle Nájera 16",.5,1,"630452114"]],
+"Bici 2 Sur":[["11:00","Miguel","Calle Oviedo 7, 4º dcha",2,1,"647692463"],["11:15","Maria Angeles Cano","C/ Salas 4, 7ºD",1,0,"646261923","Pidió a las 11:30"],["11:35","Rocío Morales","Calle Juan II de Castilla 6, Cortes",1.5,1,"696672164","Pidió a las 11:30"],["12:00","Nadia","Calle Pisuerga 21 bajo",2.5,1,"611234922"],["Avisar","Rocío","Avenida Palencia 29A",2,1,"","Confirmar si son 2 docenas o 1. Hay que avisarle de la hora"]],
+"Bici 3 Centro":[["8:15","Beatriz Casado","Calle Cervantes 19, 1ºB",1,1,"634560158"],["9:00","Carla","Avenida la Paz 19, 11A",1.5,1,"628944519"],["9:30","Mª Jesús Estalayo","C/ Juan de Padilla 8, 3ºE",1,0,""],["9:40","Borja Ferreiro","Calle Vitoria 115, 10ºF",2.5,2,"684258655","Dos pedidos sumados: confirmar. Pidió a las 9:30"],["10:00","Diego Serrano","C/ El Monín 8, 3ºD",1,1,"699936340"],["10:30","Laura","C/ Virgen del Manzano 6, 5A",2,1,"677353298"]],
+"Bici 4 Cantabria y Cid":[["9:00","Laura","Avenida Reyes Católicos 53, 4A",1,1,"661767448"],["9:20","Marga","Calle Jerez 2A, 5A",1,1,"699066686","Pidió a las 9:30"],["9:30","Luis Cuesta","Avenida Cantabria 79, 9ºD",1,1,"+34606872667"],["9:35","Irene Velez","Avenida Cantabria 81, 1ºB",1,1,"699393816","Pidió a las 9:30"],["10:00","Carmen Alonso","Avenida Cantabria 75, 3B",2,1,"629632849"],["10:05","Paola Rojo","Avenida del Cid 89 bis, 1A",1,1,"611757275","Pidió a las 10:00"],["11:00","Dylan Hu","Avenida del Cid Campeador 89, 2E",1,0,"613562640"],["11:10","Adrián","Avenida Cantabria 17, 3º centro",1,1,"637727908","Pidió a las 11:00"]],
+"Bici 5 Norte":[["8:30","Lucía","Calle Duque de Frías 14, 3ºM",1,1,"601467026"],["8:50","Eva Pampliega","Calle Esteban Sáez Alvarado",1,1,"625339294","Falta el portal. Pidió a las 9:00"],["9:05","Martina Marcos","Calle Condesa Mencía 131, 5B",.5,.5,"648852246","Pidió a las 9:00"],["10:00","Sonia","Calle Loudun 21 bajo",1,1,"618772171"]],
+"Bici 6 Gamonal":[["9:00","María","Calle Fuenteovejuna 81",2,1,"663157710"],["9:30","Teresa","C/ Federico Salvador Puy 1",1,1,"687231085"],["10:30","Mónica Jambrina","Calle Esteban Granado 32 bajo",1,1,"616066087"]],
+"Coche":[["9:00","Virginia Nuñez","Arroyo Tomillares 168, Ibeas de Juarros",2,1,""],["9:20","Claudia Bustillo","La cantina, Arlanzón",2,1,"659625931","Pidió a las 9:30"],["9:45","Carlos Ortega","C/ Madrid 12, Saldaña de Burgos",1.5,0,"654908610","Pidió a las 9:30"],["9:50","Javier","Plaza Mayor 6, Saldaña de Burgos",1,1,"622672006","Pidió a las 9:30"],["9:55","Pelayo","C/ Las Huertas 8, Saldaña de Burgos",.5,0,"644430293","Pidió a las 9:30"],["10:15","Marta Herrera","Urbanización Los Rosales 3, Sotopalacios",1,1,"639617213","Pidió a las 10:00"],["10:20","Juan José Estalayo","Urbanización Félix Rodríguez de la Fuente 3, Sotopalacios",2,1,"667270673","Pidió a las 10:00"]],
+"Pendiente y bases":[["9:00","Luis","Sin dirección",1,1,"646642384","Llamar para pedir la dirección"],["9:30","Martin","Recoge en las bases",2,1,"640218206","2 docenas por separado. ½ L si se puede"]]};
+let done={};try{done=JSON.parse(localStorage.getItem("churros"))||{}}catch(e){}
+let cur=Object.keys(R)[0];
+const $=i=>document.getElementById(i),num=x=>String(x).replace(".",",");
+function draw(){
+const all=Object.values(R).flat(),h=all.filter(x=>done[x[1]+x[2]]).length;
+$("p").max=all.length;$("p").value=h;$("t").textContent=h+" de "+all.length+" pedidos entregados";
+$("n").innerHTML=Object.keys(R).map(k=>`<button data-r="${k}" aria-pressed="${k==cur}">${k}</button>`).join("");
+const L=R[cur];
+$("s").textContent=num(L.reduce((a,x)=>a+x[3],0))+" docenas y "+num(L.reduce((a,x)=>a+x[4],0))+" litros de chocolate";
+$("o").innerHTML=L.map(([hr,n,d,c,l,tel,av],i)=>{const k=done[n+d];
+const map=d.startsWith("Sin")||d.startsWith("Recoge")?"":`<a class="a" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=${cur=="Coche"?"driving":"bicycling"}&destination=${encodeURIComponent(d+", Burgos")}">Cómo llegar</a>`;
+return `<li class="${k?"ok":""}"><label><input type="checkbox" data-i="${i}" ${k?"checked":""}><b>${n}</b><span class="h">${hr}</span></label><div class="w">${d}<br>${num(c)} docenas, ${l?num(l)+" L":"sin chocolate"}${av?"<br>⚠️ "+av:""}</div><div class="l">${map}${tel?`<a class="a" href="tel:${tel}">Llamar</a>`:""}</div></li>`}).join("")}
+$("n").onclick=e=>{const b=e.target.closest("button");if(b){cur=b.dataset.r;draw()}};
+$("o").onchange=e=>{const x=R[cur][e.target.dataset.i];done[x[1]+x[2]]=e.target.checked;try{localStorage.setItem("churros",JSON.stringify(done))}catch(_){}draw()};
+draw();
+</script></body></html>
